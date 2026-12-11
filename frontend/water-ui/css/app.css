@@ -1,0 +1,11 @@
+/* Copyright 2026 OPPO
+ * SPDX-License-Identifier: Apache-2.0 */
+
+/* Water UI bundle entry. Keep feature styles in their owning source files. */
+@import url('./tokens.css');
+@import url('./base.css');
+@import url('./components.css');
+@import url('./desktop.css');
+@import url('./mobile.css');
+@import url('./mobile-landscape.css');
+@import url('./mobile-preview-lock.css');

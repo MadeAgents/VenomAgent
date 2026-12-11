@@ -1,0 +1,252 @@
+# 本文件的默认值只需要 API Key 即可运行：所有大模型调用走 DeepSeek，语音识别、语音合成
+# 和向量检索走 DashScope，记忆与图片落在本机文件，不依赖数据库或自建服务。
+# 各项的替换方式见 README。
+#
+# 设备选择保留部署档案；能力与工具由设备端通过 venom-device/1 注册。
+# capabilities 仅用于明确覆盖媒体分工；物理连接参数位于设备端。
+# 可选档案：browser（纯浏览器，默认）、wonderbot（小车）、
+# robot（G1 纯机载）、robot-mobile（手机后摄当眼睛、手机麦克风当耳朵、G1 喇叭当嘴）。
+# 环境变量 VENOM_EMBODIMENT 优先于此处。
+
+embodiment:
+  identity: browser
+
+# 所有大模型调用（交互脑、任务脑、视觉、记忆整理）都发往 DeepSeek，凭证为 DEEPSEEK_API_KEY。
+# 这里只选择模型名；BRAIN_VL_MODEL / DEEPSEEK_MODEL 可在 .env 覆盖。交互需要能看图的模型。
+brain:
+  vl:
+    provider: deepseek
+    model: deepseek-flash
+
+runtime:
+  proactive_enabled: true
+  # 是否向 Agent 注册 memory_search 工具；显式工具白名单可单独启用。
+  memory_search_enabled: true
+  model_type: vl
+  visual_frame_timeout_sec: 10
+  # One review countdown: unfinished task > unfinished mission > idle.
+  # Changes and review completion restart the full current interval.
+  heartbeat_sec: 60
+  task_review_interval_sec: 10
+  active_mission_review_interval_sec: 30
+  # Tool-free agenda owner, sharing Runtime content and event subscriptions.
+  todo_enabled: true
+  todo_review_interval_sec: 60
+  # Interrupt current TTS only after an ASR hypothesis has >=3 letters/digits.
+  interrupt_on_speech_start: false
+  # protected 遇到正在运行的 unprotected 时：立即抢占，或等待其完成。
+  protected_on_unprotected: pending
+  brain_input:
+    # Perception continuously writes processed samples here at brain_image_fps.
+    # Visual triggers include a fixed 1s fallback and pull the newest frames when Brain is ready.
+    visual_buffer:
+      max_frames: 60
+      max_age_ms: 3000
+    visual:
+      enabled: true
+      # Shared frame references; each call uses at most 2 historical + 2 current images.
+      history_frames_per_source: 6
+      history_frames_total: 24
+      history_max_bytes: 16777216
+      history_max_age_sec: 120
+      event_history_limit: 8
+      event_history_ttl_sec: 60
+      # Existing tasks, Plan steps, Missions and Reminders supply visual attention.
+      # Actual frequency remains bounded by incoming samples and one in-flight inference.
+      interval_sec: 1.0
+      focused_interval_sec: 0.5
+      image_max_side: 384
+      focused_image_max_side: 768
+    interaction:
+      # Visual Brain shares this clip length and visual_buffer.max_age_ms.
+      # One visual turn sees a short chronological clip, but retains only its
+      # final frame for later turns.
+      visual_frames_per_turn: 2
+      retained_history_frames: 40
+      context_cache:
+        policy: epoch  # rolling restores the former prompt ordering/retention
+        soft_images: 25
+        keep_images: 5
+        max_events: 80
+        summary_enabled: true
+        # Requests the sole MemoryService summary pipeline; no context-side LLM.
+        # Formal summaries consolidate in batches of 8; context hard limit is 16.
+        request_image_reserve: 8  # current clip + floorplan + retrieved media
+control:
+  tts:
+    enabled: true
+    # Exclude robot-family speakers from primary audio binding when false.
+    send_to_robot: true
+    voice: Ethan
+    # Explicit engine: qwen (DashScope, only needs DASHSCOPE_API_KEY) or cosyvoice-local
+    # (self-hosted). TTS_PROVIDER in .env overrides this.
+    provider: qwen
+    # 仅 cosyvoice-local 使用：自建 CosyVoice 服务地址，也可用 COSYVOICE_BASE_URL 指定。
+    base_url: ""
+    # Shared by qwen and cosyvoice-local.
+    # nonstream: complete audio per text segment; audio_stream: incremental audio per segment;
+    # text_stream: incremental LLM text and audio over one WebSocket per reply.
+    voice_mode: audio_stream
+
+# FaceIdentity（人脸识别）是可选的自建服务。enabled: auto 表示只有在环境变量
+# FACE_IDENTITY_PROFILE 选择了某个 profile 时才连接；true / false 强制开关，
+# FACE_IDENTITY_ENABLED=1/0 可覆盖。未启用时其余链路照常运行，只是没有人脸标注。
+# 服务地址统一保存在项目配置中，运行时通过 FACE_IDENTITY_PROFILE 选择
+# production 或 legacy。
+# HTTP 和 WebSocket 共用同一个服务地址；WebSocket 路径由客户端派生。
+# 以下为本机占位地址，请按实际部署自行填写各 profile 的运行 IP 与端口。
+face_identity:
+  enabled: auto
+  default_profile: production
+  profiles:
+    production:
+      url: http://127.0.0.1:19765
+    legacy:
+      url: http://127.0.0.1:9765
+
+perception:
+  source:
+    video_fps: 25
+  # FaceIdentity and Task Brain consume the original capture frame.
+  # Interaction Brain uses these bounds, preserving aspect ratio without upscale.
+  # Landscape bounds are 640x480; portrait frames use 480x640.
+  brain_image:
+    max_width: 640
+    max_height: 480
+    jpeg_quality: 85
+    dedup:
+      enabled: true
+      # Local contrast (hottest 4x4 block minus block mean, /255): a small
+      # local event stands out instead of being diluted by the whole image.
+      contrast_threshold: 0.10
+      # Global mean step (/255): catches one-shot lighting/exposure jumps;
+      # unchanged scenes still receive the perception plane's fixed 1s refresh.
+      global_step_ratio: 0.08
+      signature_size: 80
+  gate:
+    quality:
+      enabled: true
+      min_voiced_ms: 160
+    priority:
+      user_speech_type: protected
+      window_margin_ms: 250
+      final_timeout_ms: 1500
+  rate:
+    # Sampling has a 1 FPS floor for the fixed visual refresh, even if set lower.
+    brain_image_fps: 1
+    face_detection_fps: 20
+  asr:
+    enabled: true
+    # ASR_PARTIAL_ENABLED remains an explicit process override.
+    partial_enabled: true
+    # auto：配置了豆包 ASR 凭证时用 doubao-realtime，否则用 qwen-realtime（只需 DASHSCOPE_API_KEY）。
+    # 也可写死 doubao-realtime / qwen-realtime，或用环境变量 ASR_PROVIDER 覆盖。
+    provider: auto
+    sample_rate: 16000
+    vad_threshold: 0.5
+    silence_duration_ms: 300
+    retention_ms: 30000
+    pending_timeout_sec: 8
+    max_utterance_ms: 15000
+    session_rotate_sec: 120
+    delivery_failure_threshold: 3
+    active_timeout_sec: 18
+    finalize_timeout_ms: 2500
+    result_timeout_ms: 8000
+    health_vad_mode: 1
+    health_min_voiced_ms: 200
+    io_timeout_sec: 5
+    keepalive_interval_sec: 20
+    max_reconnect_attempts: 5
+    preprocess:
+      enabled: true
+      highpass_hz: 80
+      rms_gate: 0.006
+      peak_gate_multiplier: 4
+      local_vad_enabled: false
+      local_vad_mode: 1
+      local_vad_min_ratio: 0.15
+      local_vad_rms_multiplier: 2
+    qwen:
+      model: qwen3-asr-flash-realtime
+      url: wss://dashscope.aliyuncs.com/api-ws/v1/realtime
+      language: zh
+    doubao:
+      url: wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_async
+      resource_id: volc.bigasr.sauc.duration
+      language:
+      connect_timeout_sec: 15
+
+# 平面图（地图）。地图本身的全部内容（map_id、底图、导航点、连通关系、图例文字、
+# 米到像素的换算）都在地图目录的 map.json 中，格式见 config/map_assets.py 与 README。
+map:
+  # false 时不向模型提供任何地图上下文；VENOM_MAP_ENABLED 可覆盖。
+  enabled: true
+  # 地图目录；留空使用仓库自带的虚构演示地图 main_agent/brain/maps。VENOM_MAP_DIR 可覆盖。
+  dir: ""
+  # 哪些部署档案在记忆摘要中附带“当时所在位置”的地图。
+  summary_embodiments:
+    - robot-mobile
+
+# MEMORY_ROOT 可显式覆盖存储目录；省略时按本机 namespace 自动隔离。
+memory:
+  # 摘要任务只处理本次运行：启动时丢弃旧 summary spool，不自动固化历史未完成摘要。
+  # 已持久化的摘要/事实保留供历史检索；物品及身份写入恢复策略不变。
+  # 固化按提取/事实写入/完成标记分阶段重试，每阶段最多 3 次；耗尽后跳过该批。
+  # 存储总期限 MEMORY_STORAGE_TIMEOUT_SEC=15；fact 整理模型期限
+  # MEMORY_CONSOLIDATION_TIMEOUT_SEC=120。摘要固化按实际生成耗时的 3 倍，限 30–300 秒。
+  # 独立物品观察；未知定位也可保存，不生成导航目标。
+  objects:
+    enabled: true
+    # auto：配置了 MILVUS_URI 时用 milvus，否则用本机 sqlite；也可写死其中之一。
+    backend: auto
+    database_path: ""  # 空值使用当前 memory root 下的 object_memories.sqlite3
+    batch_size: 64
+    batch_bytes: 2097152
+    recall_limit: 100
+    storage_timeout_sec: 10.0  # 索引操作含排队/等锁；写入等待超时后仍保留未知提交的执行权。
+    query_timeout_sec: 3.0  # 本地标量候选查询总预算，包含线程排队与锁等待。
+    max_pending_writes: 8
+    environment_id: "${MEMORY_NAMESPACE}"
+    map_id: ""
+    source_id: ""
+    allowed_sources:
+      - "browser:${VENOM_SESSION_ID}"
+      - "robot:${VENOM_SESSION_ID}"
+    model_timeout_sec: 30.0
+    # Object-only model images; portrait 1080x1920 becomes 720x1280.
+    image_max_width: 1280
+    image_max_height: 720
+    # One observation call per complete summary segment, using its full context.
+    object_limit: 64
+    # Nearby history plus recent visual observations; unchanged objects stay silent until due.
+    history_nearby_limit: 32
+    history_recent_limit: 32
+    history_total_limit: 48
+    history_recent_window_sec: 1800
+    history_max_chars: 6000
+    history_location_sample_limit: 4
+    seen_refresh_interval_sec: 600
+    # 人物和物品共用的采集位置解码；不受物品 enabled 开关影响。
+    navigation_fields: {}
+    navigation_values: {}
+    location_max_age_ms: 2000
+    nearby_radius_m: 1.5
+    pois: {}
+  # 摘要、事实整理与物品记忆使用的模型，同样走 DeepSeek；MEMORY_MODEL 可覆盖。
+  llm:
+    provider: deepseek
+    model: deepseek-flash
+  embedding:
+    # 向量模型一旦写入就不要更换：不同模型的向量不能混用。
+    # 自建/私有 embedding：provider 改为 openai-compatible，并在 .env 填 EMBEDDING_BASE_URL / EMBEDDING_API_KEY。
+    provider: dashscope
+    model: qwen3.7-text-embedding-flash
+    dimension: 1024
+  frame_store:
+    # auto：配置了 MONGODB_URI 时用 mongodb，否则用本机文件（<记忆目录>/frames.sqlite3）。
+    provider: auto
+  retrieval:
+    hybrid_min_score: 0.02
+  summary_merge:
+    max_source_chunks: 32

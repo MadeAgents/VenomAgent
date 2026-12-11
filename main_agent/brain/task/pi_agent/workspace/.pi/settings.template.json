@@ -1,0 +1,6 @@
+{
+  "defaultProvider": "venom-gateway",
+  "defaultModel": "{{PI_MODEL}}",
+  "defaultTools": [],
+  "steeringMode": "all"
+}

@@ -1,0 +1,46 @@
+version: 1
+# Set address to the vehicle MAC for deterministic connection. If omitted,
+# discovery uses device_name.
+address: null
+device_name: Hiwonder
+scan_timeout_sec: 8.0
+# Match MyBleTest's effective property-based selection: the final writable and
+# notifiable characteristic exposed by this vehicle is FFE1 under FFE0.
+service_uuid: 0000ffe0-0000-1000-8000-00805f9b34fb
+write_uuid: 0000ffe1-0000-1000-8000-00805f9b34fb
+notify_uuid: 0000ffe1-0000-1000-8000-00805f9b34fb
+default_speed: 50
+default_servo_angle: 0
+# Periodic D|$ polling is disabled: the ultrasonic ping twitches the phone-mount
+# servo. Distance is still requested on demand (get_status / forward stop).
+ultrasonic_poll_interval_sec: 0
+status_max_age_sec: 5.0
+# Software front-stop threshold. Firmware avoidance is left off because it
+# drives the chassis by itself; this only sends A|8|$ when too close.
+soft_stop_distance_mm: 200
+# If BLE drops, retry for this many seconds before the tool result tells the model.
+reconnect_timeout_sec: 10
+reconnect_interval_sec: 1
+# Host (this PC) reads ONE1000 UART. Leave port empty to pick the first FTDI
+# adapter. The module stays on the car; Venom only parses 0xC5 notifies.
+uwb:
+  enabled: false
+  port: null
+  baudrate: 115200
+  min_quality: 30
+  max_hz: 10.0
+  stale_ms: 500
+  antenna_up: true
+  use_pitch_within_m: 2.0
+  angle_offset_deg: 0.0
+  distance_offset_m: 0.0
+  station_offset_m: [0.0, 0.0]
+  start_ranging: true
+  ranging_delay_sec: 0.5
+  session_id: 4369
+  # Same knobs as libAoa_robot.h / Robot Monitor. Window=5, stopband=0.1.
+  filter_enabled: true
+  win_fil: 5
+  stopband_rate: 0.1
+  clean_buffer_time_sec: 2.0
+  aoa_frequency: 20

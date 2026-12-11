@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+
+set -eu
+
+exec uv run --no-sync --python 3.12 python -m backend "$@"

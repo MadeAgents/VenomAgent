@@ -1,0 +1,19 @@
+# Shared user-message templates used by both brains.
+# The bodies arrive pre-rendered from code; the template owns the headings
+# and the blank-line separation between the two sections.
+memory_context:
+  version: "1"
+  user: |
+    ## 长期记忆
+    {{ long_term_body }}
+    {% if history_body %}
+
+    ## 历史交互摘要
+    {{ history_body }}
+    {% endif %}
+
+current_input:
+  version: "2"
+  user: |
+    ## {{ '当前现场语音' if ambient_speech else '当前用户输入' }}
+    - {{ text }}

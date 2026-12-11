@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FaceIdentity Venom 调试</title>
+    <link rel="stylesheet" href="static/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Venom FaceIdentity Client</p>
+          <h1>FaceIdentity Venom 链路调试</h1>
+          <p class="subtitle">
+            按 Venom 的本地 FaceIdentity 访问方式抽帧调用 <code>/api/v1/frames/resolve</code>，
+            同步展示请求参数、耗时、命中投票和 Venom 最终消费的 persons 结构。
+            <a class="text-link" href="identity-admin">管理人脸库</a>
+          </p>
+        </div>
+        <div class="debug-actions">
+          <button id="debugStartBtn" type="button">启动 Venom 模拟调试</button>
+          <button id="debugStopBtn" type="button" class="secondary">停止调试</button>
+        </div>
+      </section>
+
+      <section class="debug-panel debug-panel-main">
+        <div class="debug-grid venom-debug-grid">
+          <div class="debug-camera">
+            <video id="debugVideo" muted playsinline></video>
+            <canvas id="debugCanvas" width="640" height="360"></canvas>
+            <div id="debugOverlayBoxes" class="debug-overlay-boxes"></div>
+            <div id="debugOverlayStatus" class="debug-overlay-status">等待检测结果</div>
+            <div id="debugEmpty" class="empty">启动后将按 Venom 默认 FPS 抽帧调用 FaceIdentity v1 接口</div>
+          </div>
+
+          <div class="debug-side">
+            <div class="debug-controls venom-config-grid">
+              <label>
+                session_id
+                <input id="debugSessionId" type="text" value="venom-web-debug" />
+              </label>
+              <label>
+                FACE_IDENTITY_LOCAL_FPS
+                <input id="debugFps" type="number" min="0.2" max="30" step="0.2" value="20" />
+              </label>
+              <label>
+                FACE_IDENTITY_TIMEOUT_SEC
+                <input id="debugTimeoutSec" type="number" min="0.5" max="15" step="0.1" value="2.5" />
+              </label>
+              <label>
+                FACE_IDENTITY_MAX_FACES
+                <input id="debugMaxFaces" type="number" min="1" max="20" value="5" />
+              </label>
+              <label>
+                JPEG 宽度
+                <input id="debugWidth" type="number" min="160" max="1280" step="20" value="640" />
+              </label>
+              <label class="checkbox-label">
+                <input id="debugReturnFaceImage" type="checkbox" checked />
+                return_face_image=true
+              </label>
+            </div>
+
+            <div id="debugNotice" class="notice"></div>
+            <div class="debug-metrics">
+              <span id="debugState" class="pill">STOPPED</span>
+              <span>请求: <strong id="debugRequestCount">0</strong></span>
+              <span>跳帧: <strong id="debugSkippedCount">0</strong></span>
+              <span>失败: <strong id="debugErrorCount">0</strong></span>
+              <span>客户端耗时: <strong id="debugLatency">-</strong> ms</span>
+            </div>
+
+            <div class="debug-section-grid">
+              <section class="debug-subpanel">
+                <h2>服务端耗时</h2>
+                <div id="debugTimings" class="kv-list"></div>
+              </section>
+              <section class="debug-subpanel">
+                <h2>命中 / 投票</h2>
+                <div id="debugMatches" class="list compact"></div>
+              </section>
+            </div>
+
+            <h2>FaceIdentity faces</h2>
+            <div id="debugFaces" class="list compact"></div>
+
+            <h2>Venom persons 映射</h2>
+            <pre id="debugPersonsJson" class="raw-json raw-json-small">[]</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="debug-panel debug-panel-main">
+        <div class="debug-section-grid wide">
+          <section class="debug-subpanel">
+            <h2>最近请求 Payload</h2>
+            <pre id="debugPayloadJson" class="raw-json raw-json-small">{}</pre>
+          </section>
+          <section class="debug-subpanel">
+            <h2>原始返回 JSON</h2>
+            <pre id="debugRawJson" class="raw-json raw-json-small">{}</pre>
+          </section>
+          <section class="debug-subpanel">
+            <h2>调试日志</h2>
+            <div id="debugLog" class="debug-log"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <script src="static/app.js"></script>
+  </body>
+</html>

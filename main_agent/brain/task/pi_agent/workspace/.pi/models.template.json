@@ -1,0 +1,17 @@
+{
+  "providers": {
+    "venom-gateway": {
+      "baseUrl": "{{PI_BASE_URL}}",
+      "api": "openai-completions",
+      "apiKey": "{{PI_API_KEY}}",
+      "models": [
+        {
+          "id": "{{PI_MODEL}}",
+          "contextWindow": {{PI_CONTEXT_WINDOW}},
+          "maxTokens": {{PI_MAX_TOKENS}},
+          "input": ["text", "image"]
+        }
+      ]
+    }
+  }
+}

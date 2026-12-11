@@ -1,0 +1,81 @@
+[face_identity]
+# Camera and rendering
+camera_index = 0
+frame_width = 640
+frame_height = 480
+camera_fps = 30
+render_fps = 20
+jpeg_quality = 70
+
+# InsightFace
+insightface_model = "buffalo_l"
+insightface_root = "model_services/FaceIdentity"
+det_size = 320
+detect_fps = 15
+recognize_interval = 0.5
+recognition_batch_size = 4
+min_face_width = 40
+min_detection_score = 0.5
+blur_threshold = 10
+
+# Registration-only gate. Tracking and recognition retain the looser limits above.
+registration_min_face_width = 100
+registration_blur_threshold = 30
+registration_crop_margin_ratio = 0.12
+registration_max_roll_deg = 15
+registration_min_landmark_symmetry = 0.45
+registration_min_eye_width_ratio = 0.22
+
+# ByteTrack
+bytetrack_track_thresh = 0.20
+bytetrack_match_thresh = 0.85
+bytetrack_track_buffer = 120
+bytetrack_frame_rate = 30
+bytetrack_min_consecutive_frames = 1
+track_lost_timeout = 3.0
+track_result_hold_sec = 0.3
+reid_recent_lost_timeout = 6.0
+
+# Identity matching
+strong_threshold = 0.50
+weak_threshold = 0.40
+# First strong match is visible immediately; durable binding still needs votes.
+candidate_hits = 1
+confirm_hits = 3
+match_history_size = 6
+# Similarity margin against a different person; not a probability.
+identity_match_margin = 0.05
+# Keep identity through brief poor-quality observations, then require new evidence.
+identity_hold_sec = 3.0
+identity_reject_hits = 3
+# Do not clear duplicate-track conflicts on a single missed detection.
+identity_conflict_hold_sec = 1.0
+unknown_create_min_duration = 2.0
+unknown_create_min_samples = 3
+max_samples_per_identity = 20
+
+# Performance logging
+enable_timing_logs = true
+timing_log_interval = 2.0
+
+# V2 WebSocket streaming
+stream_max_connections = 32
+stream_max_inference_workers = 2
+stream_max_image_bytes = 2097152
+stream_max_frame_age_ms = 500
+stream_inference_timeout_sec = 2.5
+stream_session_idle_ttl_sec = 30.0
+
+auto_register_unknown = true
+
+# Optional secondary quality backend. The registration rules above are always applied.
+image_quality_enabled = false
+image_quality_backend = "inspireface"
+# Local InspireFace resource pack FILE (not a directory); no automatic download.
+inspireface_model_path = ""
+# Initial experimental threshold; calibrate on camera samples before production.
+inspireface_quality_threshold = 0.6
+image_quality_workers = 2
+image_quality_capacity = 32
+image_quality_timeout_sec = 10.0
+image_quality_manual_wait_sec = 15.0

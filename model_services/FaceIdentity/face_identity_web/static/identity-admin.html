@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>人脸库管理</title>
+    <link rel="stylesheet" href="static/styles.css" />
+  </head>
+  <body>
+    <main class="shell admin-shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Face Identity Registry</p>
+          <h1>人脸库管理</h1>
+          <p class="subtitle">
+            查看本机人脸库中的人脸档案和样本，可重命名或删除。
+            <a class="text-link" href="./">返回实时识别</a>
+          </p>
+        </div>
+        <div class="controls">
+          <button id="refreshBtn">刷新</button>
+        </div>
+      </section>
+
+      <section class="admin-grid">
+        <aside class="panel admin-summary">
+          <h2>库状态</h2>
+          <div id="summaryCards" class="metric-grid"></div>
+          <div id="adminNotice" class="notice"></div>
+          <label>
+            搜索 person id / 姓名
+            <input id="searchInput" type="search" placeholder="person_0001 或姓名" />
+          </label>
+        </aside>
+
+        <section class="panel">
+          <div class="admin-toolbar">
+            <h2>身份列表</h2>
+            <span id="identityCount" class="pill running">0</span>
+          </div>
+          <div id="identityList" class="identity-table"></div>
+        </section>
+      </section>
+    </main>
+
+    <script src="static/identity-admin.js"></script>
+  </body>
+</html>

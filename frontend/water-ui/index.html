@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Venom</title>
+<meta name="theme-color" content="#14161a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/venom-192.png" type="image/png">
+<link rel="stylesheet" href="dist/app.bundle.css?v=20261207">
+</head>
+<body>
+<div id="appRoot"></div>
+<canvas id="offscreenCanvas" width="320" height="240" hidden></canvas>
+
+<script src="dist/app.bundle.js?v=20261207" defer></script>
+<script>
+// 模块加载失败时显示错误信息
+window.addEventListener('error', function(e) {
+  if (e.target && (e.target.tagName === 'SCRIPT' || e.target.tagName === 'LINK')) {
+    var el = document.createElement('div');
+    el.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#ff4444;color:#fff;padding:10px 20px;border-radius:8px;font-size:14px;z-index:9999;max-width:90vw;word-break:break-all;';
+    el.textContent = '资源加载失败: ' + (e.target.src || e.target.href || 'unknown');
+    document.body.appendChild(el);
+  }
+});
+</script>
+</body>
+</html>

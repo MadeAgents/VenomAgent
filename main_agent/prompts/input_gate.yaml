@@ -1,0 +1,43 @@
+# Input gate: fast semantic router in front of the interaction brain.
+# One word out (submit/defer/drop), 1s budget, degrade to defer on failure.
+# Idle arrivals bypass this gate; busy arrivals include environment turns.
+# Structured parts, assembled per consumer in main_agent/prompts/__init__.py:
+# - role            one-line task framing (shared)
+# - criteria        option definitions — the System One criteria field, and
+#                   the definition block of the LLM system prompt
+# - rules           decision logic only (recognition, routing, exceptions,
+#                   guards) — System One instructions / LLM system body
+# - answer_format   LLM-only strict output constraint, never sent to System One
+# Evidence lines (scene/recent) are optional: any missing source just drops
+# its line, and 当前输入 always comes last so the target sits next to the
+# one-word answer.
+input_gate:
+  version: "7"
+  role: |
+    你是机器人「小欧」的输入意图判断和分析agent：判断现场语音应立即处理、暂存还是忽略。
+    「小欧」在语音转写中可能写作小偶、晓欧、小鸥、小欧欧等同音写法，都算叫机器人名字。
+  criteria:
+    submit: 明确需要机器人立即处理、值得打断当前事务的输入
+    defer: 明确对机器人的请求，但不宜打断当前事务，值得稍后处理
+    drop: 旁人交谈、背景话语、无需处理或对象不明的输入，包括无法确认在问机器人的问句
+  rules: |
+    先判断是否需要机器人处理：旁人交谈、背景话语、无处理价值或拿不准是否对机器人说时选 drop。
+    话题延续、句子里出现“你”、机器人此前接过话，都不能单独证明是在对机器人说；不要把对象不明的问句当请求暂存。
+    选 submit：面向机器人的紧急呼救；纠正或补充当前任务（如“不对，是左边”）；要求改变任务状态（改计划、暂停、停止）；明确回答机器人刚提出的问题。
+    正在播报时 submit 会立即切断当前播报：仅紧急、纠错、要求停止的输入才值得切断，其余 defer 等播报结束。
+    选 defer：正在执行任务时，面向机器人的新请求通常 defer，排队等当前任务完成后再提交；
+    agent 正在对话或播报时，等说完再处理的新指令也 defer。
+    已明确需要机器人处理、只是不确定是否值得打断时选 defer。
+  answer_format: |
+    输出只能是 submit、defer 或 drop 中的一个词，不要输出任何其他内容。
+  user: |
+    {% if scene %}{{ scene }}
+    {% endif %}{% if recent %}{{ recent }}
+    {% endif %}{% if busy %}
+    {{ busy }}
+    {% else %}
+    当前空闲：没有正在执行的任务，也没有正在处理或播报的内容
+    {% endif %}{% if deferred %}
+    已暂缓：{{ deferred | join('；') }}
+    {% endif %}
+    当前输入：{{ text }}

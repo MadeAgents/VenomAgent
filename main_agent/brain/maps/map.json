@@ -1,0 +1,20 @@
+{
+  "map_id": "demo_room",
+  "image": "floorplan.png",
+  "scene": "活动区域",
+  "description": "这个是你所在整个活动区域的平面图。坐标中 x 增大为东，y 增大为北。地图方向是上北下南、左西右东。星星是可用的导航点，蓝色和灰色都算。红色的圆圈是你所在的位置，圆圈上延伸出来的箭头是你的朝向。",
+  "route_description": "下面给出每个导航点的坐标，以及导航图：每一行是一条可以走通的边，两端地点名和坐标用的是同一套名字。没有边相连就不能当作直接相邻。途经只保留 x,y。根据位置和这些连通关系帮助执行任务。",
+  "summary_legend": "地图上北下南、左西右东；蓝色星星是地标，红点是当时我的位置，箭头是朝向，不表示移动轨迹。",
+  "landmarks": "landmarks.json",
+  "anchors": "anchors.json",
+  "graph": "graph.json",
+  "render": {
+    "max_width": 960,
+    "heading_length_m": 0.8,
+    "marker_rgb": [
+      220,
+      30,
+      30
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+[project]
+name = "venom"
+version = "0.1.0"
+description = "Local multimodal agent with browser audio/video interaction"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+# The patched networking and imaging dependencies require Python 3.11+.
+# NumPy 1.x, required by the CUDA 11.8 runtime below, supports up to Python 3.12.
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "openai>=2.32.0",
+    "python-dotenv>=1.0.0",
+    # onnxruntime-gpu 1.18.0 (CUDA 11.8) is built against the NumPy 1.x ABI.
+    "numpy>=1.26.0,<2",
+    "opencv-python-headless>=4.8.0",
+    "sounddevice>=0.4.6",
+    "webrtcvad-wheels>=2.0.14",
+    "fastapi>=0.136.1",
+    "uvicorn>=0.46.0",
+    "dashscope>=1.25.18",
+    "pyyaml>=6.0.0",
+    "json-repair>=0.64.9",
+    "websockets>=16.0",
+    "aiortc>=1.14.0",
+    "scipy>=1.15.3",
+    "lap>=0.5.13",
+    "jinja2>=3.1.0",
+    "httpx>=0.27.0",
+    "aiohttp>=3.14.5",
+    "idna>=3.15",
+    "pillow>=13.0.0",
+    "pydantic>=2.0.0",
+    "pyserial>=3.5",
+    "starlette>=1.7.0",
+    "cryptography>=50.0.2",
+    "pymilvus>=2.5.0",
+    "pymongo>=4.18.3",
+    "bleak>=3.0.2",
+    "prompt-toolkit>=3.0.53",
+    "pypinyin==0.55.0",
+]
+
+[tool.uv]
+package = false
+# supervision depends on the GUI OpenCV wheel. Venom runs headlessly, so keep
+# only opencv-python-headless to avoid missing Qt libraries on server hosts.
+override-dependencies = [
+    "opencv-python; sys_platform == 'never'",
+    # insightface declares the CPU wheel, but FaceIdentity deliberately uses
+    # the ABI-compatible CUDA wheel instead.
+    "onnxruntime; python_version < '0'",
+]
+
+[project.optional-dependencies]
+face-quality = [
+    "inspireface==1.2.3.post5; sys_platform == 'linux'",
+]
+face-identity = [
+    "insightface==1.0.1",
+    "onnx>=1.23.2",
+    "onnxruntime-gpu==1.18.0",
+    "supervision>=0.25.0",
+]

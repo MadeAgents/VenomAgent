@@ -1,0 +1,14 @@
+{
+  "name": "venom-water-ui",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "npm run build:js && npm run build:css",
+    "build:js": "esbuild js/app.js --bundle --format=iife --target=es2020 --minify --legal-comments=eof \"--banner:js=/*! Copyright 2026 OPPO. SPDX-License-Identifier: Apache-2.0 */\" --outfile=dist/app.bundle.js",
+    "build:css": "esbuild css/app.css --bundle --minify --legal-comments=eof \"--banner:css=/*! Copyright 2026 OPPO. SPDX-License-Identifier: Apache-2.0 */\" --outfile=dist/app.bundle.css"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

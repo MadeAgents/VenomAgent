@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Credentials and local configuration (keep tracked templates)
+.env*
+!.env.example
+devices/*/local.yaml
+main_agent/brain/task/pi_agent/workspace/.pi/models.json
+main_agent/brain/task/pi_agent/workspace/.pi/settings.json
+
+# TLS certificates, runtime data, and logs
+cert.pem
+key.pem
+data/
+face_db/
+logs/
+*.log
+*.pid
+
+# Optional local model weights and third-party pi checkout
+model_services/FaceIdentity/models/
+main_agent/brain/task/pi_agent/pi/
+
+# Frontend dependencies and build outputs (keep prebuilt Water UI bundles)
+node_modules/
+dist/
+!/frontend/water-ui/dist/
+/frontend/water-ui/dist/*
+!/frontend/water-ui/dist/app.bundle.css
+!/frontend/water-ui/dist/app.bundle.js
+outputs/
+
+# Temporary, editor, and OS files
+*.tmp
+*.bak
+*.swp
+.vscode/
+.DS_Store
+Thumbs.db
